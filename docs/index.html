@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClarityMed AI — Privacy-First Clinical Note Simplifier &amp; Medication Safety</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">CM</div>
+        <div>
+          <h1>ClarityMed AI</h1>
+          <p>Clinical Discharge Simplifier, Lab Visualizer &amp; Medication Safety Assistant</p>
+        </div>
+      </div>
+      <div class="privacy-pills">
+        <span class="pill-dark">100% On-Device ML Inference</span>
+        <span class="pill-dark">Zero PHI Cloud Upload</span>
+        <span class="pill-dark" id="modelBadge">Loading Model...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Input & Samples -->
+    <section class="card input-section">
+      <div class="card-header">
+        <h2 class="card-title">Paste a Discharge Summary, Clinic Note, or Lab Report</h2>
+        <span class="hint-text">Or click a realistic sample case below to test live AI analysis</span>
+      </div>
+
+      <div id="samplesRow" class="samples-row"></div>
+
+      <textarea id="clinicalInput" placeholder="Paste clinical note, lab values (e.g. HbA1c 8.4%, eGFR 42, Potassium 5.4), and medications (e.g. Metformin 1000 mg PO BID, Lisinopril 20 mg QD)..."></textarea>
+
+      <div class="actions-bar">
+        <div class="btn-group">
+          <button id="analyzeBtn" class="btn btn-primary">Analyze Note with AI</button>
+          <button id="clearBtn" class="btn btn-secondary">Clear</button>
+        </div>
+        <div class="btn-group no-print">
+          <button id="copyQuestionsBtn" class="btn btn-secondary">Copy Doctor Questions</button>
+          <button id="printBtn" class="btn btn-secondary">Print / Save Care Card</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dynamic Analysis Output -->
+    <div id="resultsRoot" style="display:none;">
+      <!-- ML Triage Banner -->
+      <section id="triageBanner" class="triage-banner"></section>
+
+      <!-- KPI Strip -->
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Patient Clarity Score</div>
+          <div class="kpi-val" id="kpiReadability">—</div>
+          <div class="kpi-sub">Before → After plain-language decoding</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Medical Jargon Decoded</div>
+          <div class="kpi-val" id="kpiJargon">—</div>
+          <div class="kpi-sub">Clinical abbreviations &amp; terms</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Labs Interpreted</div>
+          <div class="kpi-val" id="kpiLabs">—</div>
+          <div class="kpi-sub" id="kpiLabsSub">Abnormal flags highlighted</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Safety Guardrail Alerts</div>
+          <div class="kpi-val" id="kpiAlerts">—</div>
+          <div class="kpi-sub">Drug-drug &amp; drug-lab checks</div>
+        </div>
+      </section>
+
+      <!-- Row 1: Plain-Language Translation + Safety Alerts -->
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Plain-Language Translation</h2>
+            <span class="badge badge-neutral">Hover highlighted phrases for original jargon</span>
+          </div>
+          <div id="simplifiedOutput" class="plain-output"></div>
+          <div id="glossaryGrid" class="glossary-grid"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Medication &amp; Lab Safety Guardrails</h2>
+            <span id="alertsCountBadge" class="badge badge-neutral">0 alerts</span>
+          </div>
+          <div id="interactionsContainer"></div>
+        </section>
+      </div>
+
+      <!-- Row 2: Lab Biomarker Visualizers + Questions for Your Doctor -->
+      <div class="grid-2">
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Lab Biomarker Range Visualizer</h2>
+            <span class="badge badge-neutral">Green bar = reference range</span>
+          </div>
+          <div id="labsContainer"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">Personalized Questions to Ask Your Doctor</h2>
+            <span class="badge badge-neutral">Checklist for your visit</span>
+          </div>
+          <ul id="questionsList" class="questions-list"></ul>
+        </section>
+      </div>
+
+      <!-- Row 3: Daily Medication Schedule -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Daily Medication Schedule Builder</h2>
+          <span class="badge badge-neutral">Auto-parsed from PO / QD / BID / QHS / PRN</span>
+        </div>
+        <div id="scheduleGrid" class="schedule-grid"></div>
+      </section>
+
+      <!-- Model Card / Transparency -->
+      <section class="card no-print">
+        <div class="card-header">
+          <h2 class="card-title">Explainable ML Model Card (5-Fold Stratified Cross-Validation)</h2>
+          <span class="badge badge-NORMAL">Trained in scikit-learn · Runs Locally in Browser</span>
+        </div>
+        <p class="hint-text" style="margin:0 0 10px;">
+          Our triage classifier uses TF-IDF (word 1–2 grams, sublinear TF, L2 normalization) + balanced L2 Multinomial Logistic Regression trained on 120 curated synthetic clinical triage notes, fused with deterministic clinical lab &amp; drug-interaction guardrails.
+        </p>
+        <div id="modelCardGrid" class="model-card-grid"></div>
+      </section>
+    </div>
+
+    <p class="disclaimer">
+      <strong>Educational Health-Literacy Tool:</strong> ClarityMed AI helps patients and caregivers understand medical language and prepare informed questions. It is not a licensed medical provider and does not replace professional diagnosis or emergency care. All analysis executes locally inside your browser—no patient text is transmitted to external servers.
+    </p>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+[project]
+name = "claritymed-ai"
+version = "1.0.0"
+description = "Privacy-First Clinical Note Simplifier, Lab Interpreter & Medication Safety AI"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
